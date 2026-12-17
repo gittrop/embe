@@ -1,0 +1,13 @@
+{
+  "name": "dual-n-back",
+  "version": "1.0.0",
+  "description": "Gioco cognitivo Dual N-Back con grafica rimodernata",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/engine.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

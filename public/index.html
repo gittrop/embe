@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="ceramica">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dual N-Back — Allenamento della Memoria di Lavoro</title>
+  <meta name="description" content="Dual N-Back: allenamento cognitivo per la memoria di lavoro visiva e uditiva con livello adattivo, sintesi vocale e toni armonici.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B5E9E'/%3E%3Crect x='6' y='6' width='5' height='5' rx='1' fill='%23FAF9F6' opacity='0.45'/%3E%3Crect x='13.5' y='6' width='5' height='5' rx='1' fill='%23FAF9F6'/%3E%3Crect x='21' y='6' width='5' height='5' rx='1' fill='%23FAF9F6' opacity='0.45'/%3E%3Crect x='6' y='13.5' width='5' height='5' rx='1' fill='%23FAF9F6' opacity='0.45'/%3E%3Crect x='13.5' y='13.5' width='5' height='5' rx='1' fill='%23C85A28'/%3E%3Crect x='21' y='13.5' width='5' height='5' rx='1' fill='%23FAF9F6' opacity='0.45'/%3E%3Crect x='6' y='21' width='5' height='5' rx='1' fill='%23FAF9F6'/%3E%3Crect x='13.5' y='21' width='5' height='5' rx='1' fill='%23FAF9F6' opacity='0.45'/%3E%3Crect x='21' y='21' width='5' height='5' rx='1' fill='%23FAF9F6' opacity='0.45'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <svg class="brand-mark" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <rect x="2" y="2" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.24"/>
+          <rect x="10" y="2" width="6" height="6" rx="1.5" fill="var(--pos-color)"/>
+          <rect x="18" y="2" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.24"/>
+          <rect x="2" y="10" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.24"/>
+          <rect x="10" y="10" width="6" height="6" rx="1.5" fill="var(--aud-color)"/>
+          <rect x="18" y="10" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.24"/>
+          <rect x="2" y="18" width="6" height="6" rx="1.5" fill="var(--pos-color)" opacity="0.6"/>
+          <rect x="10" y="18" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.24"/>
+          <rect x="18" y="18" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.24"/>
+        </svg>
+        <h1>Dual N-Back</h1>
+      </div>
+
+      <div class="header-controls">
+        <div class="n-stepper" role="group" aria-label="Livello N-Back">
+          <button type="button" id="btn-n-minus" class="stepper-btn" aria-label="Riduci livello N" title="Riduci N">−</button>
+          <span id="n-badge" class="n-badge" aria-live="polite">2-Back</span>
+          <button type="button" id="btn-n-plus" class="stepper-btn" aria-label="Aumenta livello N" title="Aumenta N">+</button>
+        </div>
+
+        <nav class="icon-nav" aria-label="Strumenti">
+          <button type="button" id="btn-help" class="icon-btn" aria-label="Come si gioca" title="Come si gioca">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M9.5 9.25a2.5 2.5 0 0 1 4.75.75c0 1.6-2.25 2.15-2.25 3.5"/>
+              <circle cx="12" cy="16.75" r="0.6" fill="currentColor"/>
+            </svg>
+            <span class="btn-label-desktop">Guida</span>
+          </button>
+
+          <button type="button" id="btn-stats" class="icon-btn" aria-label="Statistiche sessione" title="Statistiche sessione">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19h16"/>
+              <path d="M7 15v-4"/>
+              <path d="M12 15V7"/>
+              <path d="M17 15v-6"/>
+            </svg>
+            <span class="btn-label-desktop">Sessione</span>
+          </button>
+
+          <button type="button" id="btn-settings" class="icon-btn" aria-label="Impostazioni" title="Impostazioni">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <circle cx="9" cy="7" r="2" fill="var(--surface-panel)"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <circle cx="15" cy="12" r="2" fill="var(--surface-panel)"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+              <circle cx="10" cy="17" r="2" fill="var(--surface-panel)"/>
+            </svg>
+            <span class="btn-label-desktop">Opzioni</span>
+          </button>
+
+          <button type="button" id="btn-theme" class="icon-btn icon-only" aria-label="Cambia tema Ceramica o Ardesia" title="Tema Ceramica / Ardesia">
+            <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="workspace" id="main-workspace">
+      <div class="instrument-column">
+        <section class="telemetry-strip" aria-label="Stato della prova">
+          <div class="telemetry-left">
+            <span id="phase-label" class="phase-label" aria-live="polite">Pronto · 2-Back</span>
+          </div>
+
+          <div class="telemetry-center">
+            <div id="waveform" class="waveform" aria-hidden="true">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+            <span id="audio-caption" class="audio-caption" hidden>—</span>
+          </div>
+
+          <div class="telemetry-right">
+            <span id="session-pill" class="session-pill">Round 0</span>
+          </div>
+        </section>
+
+        <section class="board-housing" aria-label="Griglia spaziale 3 per 3">
+          <div id="game-board" class="game-board">
+            <button type="button" class="board-cell" data-cell="0" tabindex="-1" aria-hidden="true"></button>
+            <button type="button" class="board-cell" data-cell="1" tabindex="-1" aria-hidden="true"></button>
+            <button type="button" class="board-cell" data-cell="2" tabindex="-1" aria-hidden="true"></button>
+            <button type="button" class="board-cell" data-cell="3" tabindex="-1" aria-hidden="true"></button>
+            <button type="button" class="board-cell is-center" data-cell="4" tabindex="-1" aria-hidden="true">
+              <svg class="fixation-reticle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+                <line x1="11" y1="3" x2="11" y2="19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <line x1="3" y1="11" x2="19" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <button type="button" class="board-cell" data-cell="5" tabindex="-1" aria-hidden="true"></button>
+            <button type="button" class="board-cell" data-cell="6" tabindex="-1" aria-hidden="true"></button>
+            <button type="button" class="board-cell" data-cell="7" tabindex="-1" aria-hidden="true"></button>
+            <button type="button" class="board-cell" data-cell="8" tabindex="-1" aria-hidden="true"></button>
+          </div>
+
+          <div class="board-progress-track" aria-hidden="true">
+            <div id="board-progress-fill" class="board-progress-fill"></div>
+          </div>
+
+          <div id="pause-overlay" class="pause-overlay" hidden>
+            <p class="pause-title">Sessione in pausa</p>
+            <button type="button" id="btn-resume-overlay" class="btn btn-primary">Riprendi</button>
+          </div>
+        </section>
+
+        <section class="response-pads" aria-label="Risposte">
+          <button type="button" id="btn-pos" class="response-pad pad-pos" disabled>
+            <span class="pad-header">
+              <span class="channel-dot dot-pos" aria-hidden="true"></span>
+              <span class="pad-title">Posizione</span>
+              <kbd class="keycap">A</kbd>
+            </span>
+            <span id="pos-feedback-tag" class="pad-status">Attesa avvio</span>
+          </button>
+
+          <button type="button" id="btn-aud" class="response-pad pad-aud" disabled>
+            <span class="pad-header">
+              <span class="channel-dot dot-aud" aria-hidden="true"></span>
+              <span class="pad-title">Suono</span>
+              <kbd class="keycap">L</kbd>
+            </span>
+            <span id="aud-feedback-tag" class="pad-status">Attesa avvio</span>
+          </button>
+        </section>
+
+        <section class="transport-bar" aria-label="Controlli round">
+          <div id="transport-idle" class="transport-group">
+            <button type="button" id="btn-start" class="btn btn-primary btn-start">
+              <span id="btn-start-label">Inizia 2-Back</span>
+              <kbd class="keycap keycap-on-primary">Spazio</kbd>
+            </button>
+            <button type="button" id="btn-audio-toggle" class="btn btn-secondary" title="Cambia modalità audio tra Voce e Toni">
+              Audio: <strong id="audio-mode-chip">Voce</strong>
+            </button>
+            <button type="button" id="btn-test-audio" class="btn btn-ghost" title="Ascolta uno stimolo di prova">
+              Prova audio
+            </button>
+          </div>
+
+          <div id="transport-active" class="transport-group" hidden>
+            <button type="button" id="btn-pause" class="btn btn-secondary">
+              Pausa <kbd class="keycap">Spazio</kbd>
+            </button>
+            <button type="button" id="btn-stop" class="btn btn-danger-subtle">
+              Termina
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Risultati Round -->
+  <div id="modal-results" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="results-title" hidden>
+    <div class="modal-dialog modal-results">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow" id="results-level-pill">2-Back · 20 prove</p>
+          <h2 id="results-title">Round completato</h2>
+        </div>
+        <button type="button" class="icon-btn icon-only modal-close" data-close-modal="modal-results" aria-label="Chiudi risultati">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="results-hero">
+        <div class="results-score-block">
+          <span class="results-score-value" id="res-overall-acc">0%</span>
+          <span class="results-score-caption">Precisione totale</span>
+        </div>
+        <div class="results-dprime-block">
+          <span class="results-dprime-value" id="res-dprime">0.00</span>
+          <span class="results-dprime-caption">Sensibilità d'</span>
+        </div>
+      </div>
+
+      <div id="res-level-banner" class="level-banner">Livello invariato: 2-Back</div>
+
+      <div class="results-channels">
+        <div class="channel-card">
+          <div class="channel-card-head">
+            <span class="channel-dot dot-pos" aria-hidden="true"></span>
+            <h3>Posizione</h3>
+            <span class="channel-acc" id="res-pos-acc">0%</span>
+          </div>
+          <dl class="metric-list">
+            <div><dt>Corretti</dt><dd id="res-pos-hits">0</dd></div>
+            <div><dt>Mancati</dt><dd id="res-pos-misses">0</dd></div>
+            <div><dt>Falsi allarmi</dt><dd id="res-pos-fa">0</dd></div>
+          </dl>
+        </div>
+
+        <div class="channel-card">
+          <div class="channel-card-head">
+            <span class="channel-dot dot-aud" aria-hidden="true"></span>
+            <h3>Suono</h3>
+            <span class="channel-acc" id="res-aud-acc">0%</span>
+          </div>
+          <dl class="metric-list">
+            <div><dt>Corretti</dt><dd id="res-aud-hits">0</dd></div>
+            <div><dt>Mancati</dt><dd id="res-aud-misses">0</dd></div>
+            <div><dt>Falsi allarmi</dt><dd id="res-aud-fa">0</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div id="results-sparkline-wrap" class="sparkline-wrap" hidden>
+        <div class="sparkline-head">
+          <span>Andamento sessione</span>
+          <span id="results-sparkline-meta"></span>
+        </div>
+        <div id="results-sparkline" class="sparkline-box"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-close-results" class="btn btn-ghost">Chiudi</button>
+        <button type="button" id="btn-next-round" class="btn btn-primary">Prossimo Round (2-Back)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Come si gioca -->
+  <div id="modal-help" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="modal-dialog modal-help">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Guida rapida</p>
+          <h2 id="help-title">Come funziona il Dual N-Back</h2>
+        </div>
+        <button type="button" class="icon-btn icon-only modal-close" data-close-modal="modal-help" aria-label="Chiudi guida">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="help-steps">
+        <div class="help-step">
+          <span class="step-num">1</span>
+          <div>
+            <strong>Due flussi simultanei</strong>
+            <p>Ad ogni prova un quadrato si illumina sulla griglia 3×3 e viene riprodotto uno stimolo audio (lettera parlata o nota musicale).</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Confronta con N passi indietro</strong>
+            <p>Premi <strong>Posizione (A)</strong> se il quadrato è nella stessa cella di <strong>N</strong> prove fa, e <strong>Suono (L)</strong> se lo stimolo uditivo coincide. Se coincidono entrambi, premi entrambi i tasti.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Progressione adattiva</strong>
+            <p>Con almeno l'<strong>80%</strong> di precisione il livello <strong>N</strong> sale automaticamente; sotto il <strong>50%</strong> scende per mantenere la sfida ottimale.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="help-diagram" aria-label="Esempio visivo 2-Back">
+        <p class="diagram-title">Esempio pratico (2-Back)</p>
+        <div class="diagram-row">
+          <div class="diagram-step">
+            <span class="diagram-tag">Prova 1</span>
+            <div class="mini-grid" aria-hidden="true">
+              <span class="active-pos"></span><span></span><span></span>
+              <span></span><span class="mini-cross"></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+            <span class="diagram-letter">Suono: <strong>K</strong></span>
+          </div>
+          <span class="diagram-arrow" aria-hidden="true">→</span>
+          <div class="diagram-step">
+            <span class="diagram-tag">Prova 2</span>
+            <div class="mini-grid" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span></span><span class="mini-cross"></span><span></span>
+              <span></span><span></span><span class="active-pos"></span>
+            </div>
+            <span class="diagram-letter">Suono: <strong>R</strong></span>
+          </div>
+          <span class="diagram-arrow" aria-hidden="true">→</span>
+          <div class="diagram-step is-match">
+            <span class="diagram-tag">Prova 3 · Match!</span>
+            <div class="mini-grid" aria-hidden="true">
+              <span class="active-pos"></span><span></span><span></span>
+              <span></span><span class="mini-cross"></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+            <span class="diagram-letter">Suono: <strong>K</strong></span>
+            <span class="diagram-caption">Uguale a 2 passi fa → Premi A + L</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="shortcuts-strip">
+        <span><kbd class="keycap">A</kbd> Posizione</span>
+        <span><kbd class="keycap">L</kbd> Suono</span>
+        <span><kbd class="keycap">Spazio</kbd> Avvia / Pausa</span>
+        <span><kbd class="keycap">Esc</kbd> Chiudi</span>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-help-test-audio" class="btn btn-secondary">Prova stimolo audio</button>
+        <button type="button" class="btn btn-primary" data-close-modal="modal-help">Ho capito</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Impostazioni -->
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal-dialog modal-settings">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Configurazione</p>
+          <h2 id="settings-title">Impostazioni</h2>
+        </div>
+        <button type="button" class="icon-btn icon-only modal-close" data-close-modal="modal-settings" aria-label="Chiudi impostazioni">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Livello N</strong>
+            <span>Quante prove indietro confrontare (1–9).</span>
+          </div>
+          <div class="n-stepper">
+            <button type="button" id="set-n-minus" class="stepper-btn" aria-label="Riduci livello N nelle impostazioni">−</button>
+            <span id="set-n-value" class="n-badge">2</span>
+            <button type="button" id="set-n-plus" class="stepper-btn" aria-label="Aumenta livello N nelle impostazioni">+</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Modalità adattiva</strong>
+            <span>Sale con ≥ 80% di precisione, scende sotto il 50%.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-adaptive" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row setting-stack">
+          <div class="setting-row-top">
+            <div class="setting-copy">
+              <strong>Stimolo audio</strong>
+              <span id="voice-status-note">Lettere parlate (C, H, K, L, Q, R, S, T) o toni armonici.</span>
+            </div>
+            <button type="button" id="btn-settings-test-audio" class="btn btn-ghost btn-sm">Test audio</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Modalità audio">
+            <button type="button" class="seg-btn is-active" data-setting="audioMode" data-value="voice">Voce (Lettere)</button>
+            <button type="button" class="seg-btn" data-setting="audioMode" data-value="tones">Toni Musicali</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Volume audio</strong>
+            <span id="set-volume-label">80%</span>
+          </div>
+          <input type="range" id="set-volume" class="range-slider" min="0" max="100" step="5" value="80" aria-label="Volume audio">
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Suoni di feedback UI</strong>
+            <span>Conferma acustica discreta su risposte corrette o errori.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-ui-sounds" checked>
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row setting-stack">
+          <div class="setting-copy">
+            <strong>Ritmo per prova</strong>
+            <span>Intervallo totale tra uno stimolo e il successivo.</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Ritmo per prova">
+            <button type="button" class="seg-btn" data-setting="trialDurationMs" data-value="3500">3,5s</button>
+            <button type="button" class="seg-btn is-active" data-setting="trialDurationMs" data-value="3000">3,0s</button>
+            <button type="button" class="seg-btn" data-setting="trialDurationMs" data-value="2500">2,5s</button>
+            <button type="button" class="seg-btn" data-setting="trialDurationMs" data-value="2000">2,0s</button>
+          </div>
+        </div>
+
+        <div class="setting-row setting-stack">
+          <div class="setting-copy">
+            <strong>Prove valutabili per round</strong>
+            <span>Oltre alle N prove iniziali di memorizzazione.</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Prove per round">
+            <button type="button" class="seg-btn" data-setting="evaluableTrials" data-value="15">15</button>
+            <button type="button" class="seg-btn is-active" data-setting="evaluableTrials" data-value="20">20</button>
+            <button type="button" class="seg-btn" data-setting="evaluableTrials" data-value="25">25</button>
+            <button type="button" class="seg-btn" data-setting="evaluableTrials" data-value="30">30</button>
+          </div>
+        </div>
+
+        <div class="setting-row setting-stack">
+          <div class="setting-copy">
+            <strong>Feedback risposte</strong>
+            <span>Mostra l'esito subito o soltanto al termine del round.</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Modalità feedback">
+            <button type="button" class="seg-btn is-active" data-setting="feedbackMode" data-value="immediate">Immediato</button>
+            <button type="button" class="seg-btn" data-setting="feedbackMode" data-value="end">Solo a fine round</button>
+          </div>
+        </div>
+
+        <div class="setting-row setting-stack">
+          <div class="setting-copy">
+            <strong>Geometria griglia</strong>
+            <span>Classica a 8 posizioni con mirino o completa a 9 posizioni.</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Geometria griglia">
+            <button type="button" class="seg-btn is-active" data-setting="includeCenter" data-value="false">8 posizioni (mirino)</button>
+            <button type="button" class="seg-btn" data-setting="includeCenter" data-value="true">9 posizioni</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <strong>Mostra lettera audio</strong>
+            <span>Supporto visivo accessibile per la lettera pronunciata.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="set-audio-caption">
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-reset-settings" class="btn btn-ghost">Ripristina predefiniti</button>
+        <button type="button" class="btn btn-primary" data-close-modal="modal-settings">Fatto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Statistiche Sessione -->
+  <div id="modal-stats" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stats-title" hidden>
+    <div class="modal-dialog modal-stats">
+      <div class="modal-header">
+        <div>
+          <p class="modal-eyebrow">Sessione corrente</p>
+          <h2 id="stats-title">Statistiche</h2>
+        </div>
+        <button type="button" class="icon-btn icon-only modal-close" data-close-modal="modal-stats" aria-label="Chiudi statistiche">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div id="stats-empty" class="empty-state">
+        <p>Nessun round completato in questa sessione.</p>
+        <span>Completa un round per visualizzare precisione, livello N e sensibilità d'.</span>
+      </div>
+
+      <div id="stats-content" hidden>
+        <div class="stats-summary-grid">
+          <div class="summary-tile">
+            <span class="summary-label">Round</span>
+            <strong id="stat-rounds" class="summary-val">0</strong>
+          </div>
+          <div class="summary-tile">
+            <span class="summary-label">N massimo</span>
+            <strong id="stat-best-n" class="summary-val">2</strong>
+          </div>
+          <div class="summary-tile">
+            <span class="summary-label">Precisione media</span>
+            <strong id="stat-avg-acc" class="summary-val">0%</strong>
+          </div>
+          <div class="summary-tile">
+            <span class="summary-label">Corretti / Target</span>
+            <strong id="stat-hits-targets" class="summary-val">0 / 0</strong>
+          </div>
+        </div>
+
+        <div class="stats-chart-wrap">
+          <div class="sparkline-head">
+            <span>Precisione e livello N per round</span>
+          </div>
+          <div id="stats-chart" class="stats-chart"></div>
+        </div>
+
+        <div class="stats-table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Livello</th>
+                <th>Totale</th>
+                <th>Posizione</th>
+                <th>Suono</th>
+                <th>d'</th>
+              </tr>
+            </thead>
+            <tbody id="stats-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-clear-stats" class="btn btn-ghost">Azzera sessione</button>
+        <button type="button" class="btn btn-primary" data-close-modal="modal-stats">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
